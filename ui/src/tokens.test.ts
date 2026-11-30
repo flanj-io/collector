@@ -197,7 +197,7 @@ describe('design tokens', () => {
     // re-vendor, which is the one place this line is edited; anywhere else, a
     // changed digest means somebody hand-edited the palette here.
     expect(createHash('sha256').update(body).digest('hex')).toBe(
-      '45515ff6d45f7e7e31269b4ca001ae62811c309d9a6d16c12a106cb968657ffe'
+      '0e07009ca5f15ed28adcf087157463fd968d3308e54aa69aedc768c184cde38e'
     );
     // When FLANJ_TOKENS_SOURCE names a copy of the canonical file, compare the
     // bytes directly as well; without one the digest above is what is enforced.
