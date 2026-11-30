@@ -111,7 +111,15 @@ if [ -z "$SKIP_CLUSTER" ]; then
   # pod on a cluster with no registry mirror.
   PG_IMAGE="$(helm show values "$CHART" $CHART_FLAGS | awk '/^  image: postgres/ {print $2}')"
   docker pull "$PG_IMAGE" >/dev/null
-  kind load docker-image "$PG_IMAGE" --name "$CLUSTER"
+  # `kind load docker-image` imports every platform of a multi-platform image,
+  # and with Docker's containerd image store (the default from Docker 29) a
+  # plain pull holds the index but only this host's layers, so the import fails
+  # with missing content. Save just this host's platform and load the archive.
+  arch="$(docker version --format '{{.Server.Arch}}')"
+  pgtar="$(mktemp -t flanj-pg.XXXXXX)"
+  docker save --platform "linux/$arch" "$PG_IMAGE" -o "$pgtar" 2>/dev/null || docker save "$PG_IMAGE" -o "$pgtar"
+  kind load image-archive "$pgtar" --name "$CLUSTER"
+  rm -f "$pgtar"
 fi
 
 kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
