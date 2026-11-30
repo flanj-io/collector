@@ -18,13 +18,11 @@
    (light default, dark opt-in, no System state) governs. See src/theme.ts. */
 
 /* Flanj design tokens — CANONICAL SOURCE. **Blueprint direction, locked 2026-09-09.**
-   Generated from tokens.json; pulled from the Flanj Design System project in
-   Claude Design (project 185ce19f-45dd-4ed0-a18e-78972c4ee077, styles.css +
-   tokens/*.css) on 2026-09-12.
+   Generated from tokens.json; exported from the Flanj design system on
+   2026-09-12.
 
    New surfaces consume this file VERBATIM rather than redefining values.
-   Surfaces that vendor a copy must carry a "vendored from docs/design/tokens.css
-   — do not edit here" header, the same discipline as CONTRACTS.md.
+   Surfaces that vendor a copy must carry a "Vendored — do not edit here" header.
 
    Webfonts are deliberately NOT imported here. Space Grotesk + IBM Plex Mono are
    loaded per surface as a single stylesheet link; every stack below must render
