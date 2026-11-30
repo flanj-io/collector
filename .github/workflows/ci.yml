@@ -242,7 +242,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
         with: { version: v3.16.1 }
       - name: helm lint — every tier in charts/flanj-collector/ci
         run: |
@@ -267,5 +267,11 @@ jobs:
           kind load docker-image flanj-collector:helm-smoke --name flanj-helm-smoke
           PG_IMAGE="$(helm show values charts/flanj-collector | awk '/^  image: postgres/ {print $2}')"
           docker pull "$PG_IMAGE"
-          kind load docker-image "$PG_IMAGE" --name flanj-helm-smoke
+          # Not `kind load docker-image`: with Docker's containerd image store
+          # (the runner default since Docker 29) a pulled multi-platform image
+          # has the index but only this host's layers, and the all-platforms
+          # import fails on the missing content. Save one platform and load that.
+          arch="$(docker version --format '{{.Server.Arch}}')"
+          docker save --platform "linux/$arch" "$PG_IMAGE" -o "$RUNNER_TEMP/pg.tar"
+          kind load image-archive "$RUNNER_TEMP/pg.tar" --name flanj-helm-smoke
           bash scripts/helm-smoke.sh flanj-collector:helm-smoke
